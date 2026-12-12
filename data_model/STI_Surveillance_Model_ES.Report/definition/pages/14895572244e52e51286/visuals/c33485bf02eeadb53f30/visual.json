@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "c33485bf02eeadb53f30",
+  "position": {
+    "x": 32,
+    "y": 1032,
+    "z": 19,
+    "width": 820,
+    "height": 32,
+    "tabOrder": 18
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Fuentes: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#A9B7C6"
+                    }
+                  },
+                  {
+                    "value": "CDC · NNDSS",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#A9B7C6",
+                      "textDecoration": "underline"
+                    },
+                    "url": "https://data.cdc.gov"
+                  },
+                  {
+                    "value": " · ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#A9B7C6"
+                    }
+                  },
+                  {
+                    "value": "Oregon Health Authority",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#A9B7C6",
+                      "textDecoration": "underline"
+                    },
+                    "url": "https://www.oregon.gov/oha"
+                  },
+                  {
+                    "value": " · ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#A9B7C6"
+                    }
+                  },
+                  {
+                    "value": "U.S. Census Bureau",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#A9B7C6",
+                      "textDecoration": "underline"
+                    },
+                    "url": "https://www.census.gov/programs-surveys/popest.html"
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fuentes de datos, con enlace a cada sitio web.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

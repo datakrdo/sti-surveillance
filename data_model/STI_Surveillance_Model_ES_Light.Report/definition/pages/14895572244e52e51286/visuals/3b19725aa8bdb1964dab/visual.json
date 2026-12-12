@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "3b19725aa8bdb1964dab",
   "position": {
-    "x": 848,
+    "x": 868,
     "y": 1032,
-    "z": 23,
-    "width": 1040,
+    "z": 0,
+    "width": 1020,
     "height": 32,
-    "tabOrder": 22
+    "tabOrder": 0
   },
   "visual": {
     "visualType": "textbox",
@@ -21,7 +21,7 @@
                   {
                     "value": "Proyecto independiente, sin afiliación con CDC, Oregon Health Authority ni U.S. Census Bureau.",
                     "textStyle": {
-                      "fontSize": "11pt",
+                      "fontSize": "10pt",
                       "color": "#57606A"
                     }
                   }

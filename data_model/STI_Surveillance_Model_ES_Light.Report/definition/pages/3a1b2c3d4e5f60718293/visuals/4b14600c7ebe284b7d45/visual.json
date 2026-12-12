@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "4b14600c7ebe284b7d45",
   "position": {
-    "x": 96,
-    "y": 8,
-    "z": 1,
-    "width": 224,
-    "height": 56,
+    "x": 32,
+    "y": 12,
+    "z": 0,
+    "width": 288,
+    "height": 44,
     "tabOrder": 0
   },
   "visual": {
@@ -21,21 +21,9 @@
                   {
                     "value": "Vigilancia de ITS",
                     "textStyle": {
-                      "fontSize": "16pt",
+                      "fontSize": "18pt",
                       "color": "#1F2328",
                       "fontWeight": "bold"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "EE.UU. · datos públicos",
-                    "textStyle": {
-                      "fontSize": "11pt",
-                      "color": "#57606A"
                     }
                   }
                 ],

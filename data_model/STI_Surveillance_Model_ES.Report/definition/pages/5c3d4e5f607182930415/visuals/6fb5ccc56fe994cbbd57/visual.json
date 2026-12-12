@@ -23,11 +23,11 @@
                       "Entity": "dim_disease"
                     }
                   },
-                  "Property": "disease_key"
+                  "Property": "disease_name"
                 }
               },
-              "queryRef": "dim_disease.disease_key",
-              "nativeQueryRef": "disease_key",
+              "queryRef": "dim_disease.disease_name",
+              "nativeQueryRef": "disease_name",
               "active": true
             }
           ]

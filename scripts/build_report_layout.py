@@ -11,26 +11,29 @@ SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/item/report/defini
 
 BG, CARD, LINE = "#0F1720", "#18232F", "#2A3A4A"
 INK, MUTED, ACCENT = "#E6EDF3", "#A9B7C6", "#56B4E9"
+LINE_NAMES = {"Cases NNDSS": ("Casos notificados", "Reported cases"), "Corridor P25": ("P25 histórico", "Historical P25"),
+              "Corridor P50": ("Mediana histórica", "Historical median"), "Corridor P75": ("P75 histórico", "Historical P75")}
+GREY = "#5B6B7B"  # corredor histórico: gris, para que el color sea solo del dato actual
 
 TEXT = {
     "es": {
         "nav": ["Resumen", "Mapa", "Ranking", "Corredor", "Oregon", "Demografía", "Calidad"],
-        "brand": "Vigilancia de ITS", "logo": "ITS", "tag": "EE.UU. · datos públicos",
-        "sources": "Fuentes de datos",
+        "brand": "Vigilancia de ITS",
+        "sources": "Fuentes: ",
         "disclaimer": "Proyecto independiente, sin afiliación con CDC, Oregon Health Authority ni U.S. Census Bureau.",
-        "alt_logo": "Logotipo del proyecto Vigilancia de ITS.", "alt_brand": "Nombre del proyecto.",
+        "alt_rule": "Línea decorativa.", "alt_brand": "Nombre del proyecto.",
         "alt_nav": "Botón de navegación a la página {}.",
-        "alt_src": "Fuente de datos: {} (abre su sitio web).", "alt_srcs": "Etiqueta de las fuentes de datos.",
+        "alt_srcs": "Fuentes de datos, con enlace a cada sitio web.",
         "alt_disc": "Aviso de que el proyecto no tiene afiliación con las fuentes.",
     },
     "en": {
         "nav": ["Overview", "Map", "Ranking", "Corridor", "Oregon", "Demographics", "Quality"],
-        "brand": "STI Surveillance", "logo": "STI", "tag": "US · public data",
-        "sources": "Data sources",
+        "brand": "STI Surveillance",
+        "sources": "Sources: ",
         "disclaimer": "Independent project, not affiliated with the CDC, Oregon Health Authority or the U.S. Census Bureau.",
-        "alt_logo": "STI Surveillance project logo.", "alt_brand": "Project name.",
+        "alt_rule": "Decorative line.", "alt_brand": "Project name.",
         "alt_nav": "Navigation button to the {} page.",
-        "alt_src": "Data source: {} (opens its website).", "alt_srcs": "Label for the data sources.",
+        "alt_srcs": "Data sources, each linking to its website.",
         "alt_disc": "Notice that the project is not affiliated with the sources.",
     },
 }
@@ -67,14 +70,17 @@ SOURCES = [("CDC · NNDSS", 168, "https://data.cdc.gov"), ("Oregon Health Author
            ("U.S. Census Bureau", 200, "https://www.census.gov/programs-surveys/popest.html")]
 
 CARD_W, CARD_H = 296, 128
+KPI_W = 452  # 4 KPIs de portada: 4*452 + 3*16 = 1856
+RETIRED = {0: {"card:Reference Week", "card:Latest Week With Data"}}
+OLD_ROLES = ("logo", "src_label", "src0", "src1", "src2")
 # banda de filtros
 DISEASE_BOX = (32, 80, 896, 96)
 YEAR_BOX = (944, 80, 224, 96)
 EXTRA_BOX = (1184, 80, 320, 96)
 
 
-def card_x(i):
-    return 32 + i * (CARD_W + 16)
+def card_x(i, w=CARD_W):
+    return 32 + i * (w + 16)
 
 
 def lit(v):
@@ -92,9 +98,8 @@ def stable_name(pid, role):
 # Disposición por página: rol -> (x, y, w, h). Roles de tarjeta = nombre de la medida.
 LAYOUT = {
     0: {"slicer:disease": DISEASE_BOX, "slicer:year": YEAR_BOX,
-        "card:Cases NNDSS": (card_x(0), 192, CARD_W, CARD_H), "card:Rate per 100k NNDSS": (card_x(1), 192, CARD_W, CARD_H),
-        "card:YoY % (MMWR aligned)": (card_x(2), 192, CARD_W, CARD_H), "card:States in Outbreak": (card_x(3), 192, CARD_W, CARD_H),
-        "card:Reference Week": (card_x(4), 192, CARD_W, CARD_H), "card:Latest Week With Data": (card_x(5), 192, CARD_W, CARD_H),
+        "card:Cases NNDSS": (card_x(0, KPI_W), 192, KPI_W, CARD_H), "card:Rate per 100k NNDSS": (card_x(1, KPI_W), 192, KPI_W, CARD_H),
+        "card:YoY % (MMWR aligned)": (card_x(2, KPI_W), 192, KPI_W, CARD_H), "card:States in Outbreak": (card_x(3, KPI_W), 192, KPI_W, CARD_H),
         "lineChart": (32, 336, 1856, 672)},
     1: {"slicer:disease": DISEASE_BOX, "slicer:year": YEAR_BOX,
         "filledMap": (32, 192, 1120, 816), "tableEx": (1168, 192, 720, 816)},
@@ -112,7 +117,7 @@ LAYOUT = {
     6: {"card:Revisions Status": (32, 192, CARD_W, CARD_H), "card:Latest Ingest (UTC)": (344, 192, CARD_W, CARD_H),
         "tableEx": (32, 336, 1856, 672)},
 }
-SLICER_FIELDS = {"dim_disease.disease_key": "slicer:disease", "dim_mmwr_week.mmwr_year": "slicer:year",
+SLICER_FIELDS = {"dim_disease.disease_key": "slicer:disease", "dim_disease.disease_name": "slicer:disease", "dim_mmwr_week.mmwr_year": "slicer:year",
                  "dim_epi_month.mmwr_year": "slicer:year_or", "dim_mmwr_week.mmwr_week": "slicer:week",
                  "dim_geography.state_name": "slicer:state"}
 SYNC = {"slicer:disease": "sync_disease", "slicer:year": "sync_year", "slicer:year_or": "sync_year_or"}
@@ -140,20 +145,17 @@ def textbox(name, box, paragraphs, alt, bg=None, border=False):
 def nav_button(name, box, label, target, active, alt):
     x, y, w, h = box
     sel = {"id": "default"}
-    fill, ink = (ACCENT, BG) if active else (CARD, INK)
     return {"$schema": SCHEMA, "name": name, "position": {"x": x, "y": y, "z": 0, "width": w, "height": h, "tabOrder": 0},
             "visual": {"visualType": "actionButton",
                        "objects": {
                            "icon": [{"properties": {"shapeType": lit("'blank'")}, "selector": sel}],
                            "text": [{"properties": {"show": lit("true")}},
-                                    {"properties": {"text": lit(f"'{label}'"), "fontSize": lit("12D"),
-                                                    "bold": lit("true" if active else "false"), "fontColor": color(ink),
+                                    {"properties": {"text": lit(f"'{label}'"), "fontSize": lit("13D"),
+                                                    "bold": lit("true" if active else "false"),
+                                                    "fontColor": color(INK if active else MUTED),
                                                     "horizontalAlignment": lit("'Center'")}, "selector": sel}],
-                           "fill": [{"properties": {"show": lit("true")}},
-                                    {"properties": {"fillColor": color(fill), "transparency": lit("0D")}, "selector": sel}],
-                           "outline": [{"properties": {"show": lit("true")}},
-                                       {"properties": {"lineColor": color(ACCENT if active else LINE)}, "selector": sel}],
-                           "shape": [{"properties": {"roundEdge": lit("8D")}, "selector": sel}]},
+                           "fill": [{"properties": {"show": lit("false")}}],
+                           "outline": [{"properties": {"show": lit("false")}}]},
                        "drillFilterOtherVisuals": True,
                        "visualContainerObjects": {
                            "general": [{"properties": {"altText": lit(f"'{alt}'")}}],
@@ -161,42 +163,36 @@ def nav_button(name, box, label, target, active, alt):
                                                           "navigationSection": lit(f"'{target}'")}}]}}}
 
 
-def link_button(name, box, label, url, alt):
-    """Caja de fuente: misma apariencia que antes, con un enlace web oculto (Ctrl+clic)."""
-    b = nav_button(name, box, label, "", False, alt)
-    b["visual"]["objects"]["text"][1]["properties"]["fontSize"] = lit("11D")
-    b["visual"]["visualContainerObjects"]["visualLink"] = [{"properties": {
-        "show": lit("true"), "type": lit("'WebUrl'"), "webUrl": lit(f"'{url}'")}}]
-    return b
+def rule(name, y, alt):
+    return textbox(name, (32, y, 1856, 1), [([("", 1, LINE, False)], "left")], alt, bg=LINE)
 
 
 def generated(pid, idx, lang):
     t = TEXT[lang]
     out = {}
-    out["logo"] = textbox(stable_name(pid, "logo"), (32, 16, 56, 40),
-                          [([(t["logo"], 16, BG, True)], "center")], t["alt_logo"], bg=ACCENT)
-    out["brand"] = textbox(stable_name(pid, "brand"), (96, 8, 224, 56),
-                           [([(t["brand"], 16, INK, True)], "left"), ([(t["tag"], 11, MUTED, False)], "left")], t["alt_brand"])
+    out["brand"] = textbox(stable_name(pid, "brand"), (32, 12, 288, 44),
+                           [([(t["brand"], 18, INK, True)], "left")], t["alt_brand"])
     for i, label in enumerate(t["nav"]):
         out[f"nav{i}"] = nav_button(stable_name(pid, f"nav{i}"), (336 + i * 184, 16, 176, 40), label,
                                     PAGE_IDS[i], i == idx, t["alt_nav"].format(label))
-    out["src_label"] = textbox(stable_name(pid, "src_label"), (32, 1032, 160, 32),
-                               [([(t["sources"], 11, MUTED, False)], "left")], t["alt_srcs"])
-    x = 200
-    for i, (label, w, url) in enumerate(SOURCES):
-        out[f"src{i}"] = link_button(stable_name(pid, f"src{i}"), (x, 1032, w, 32), label, url, t["alt_src"].format(label))
-        x += w + 8
-    out["disclaimer"] = textbox(stable_name(pid, "disclaimer"), (x + 16, 1032, 1888 - x - 16, 32),
-                                [([(t["disclaimer"], 11, MUTED, False)], "right")], t["alt_disc"])
+    out["tabline"] = textbox(stable_name(pid, "tabline"), (336 + idx * 184 + 48, 58, 80, 3), [([("", 1, ACCENT, False)], "left")],
+                             t["alt_rule"], bg=ACCENT)
+    out["rule_top"] = rule(stable_name(pid, "rule_top"), 66, t["alt_rule"])
+    out["rule_bot"] = rule(stable_name(pid, "rule_bot"), 1024, t["alt_rule"])
+    runs = [(t["sources"], 10, MUTED, False)]
+    for i, (label, _w, url) in enumerate(SOURCES):
+        runs += ([(" · ", 10, MUTED, False)] if i else []) + [(label, 10, MUTED, False, url)]
+    out["src_label"] = textbox(stable_name(pid, "srcs"), (32, 1032, 820, 32), [(runs, "left")], t["alt_srcs"])
+    out["disclaimer"] = textbox(stable_name(pid, "disclaimer"), (868, 1032, 1020, 32),
+                                [([(t["disclaimer"], 10, MUTED, False)], "right")], t["alt_disc"])
     return out
 
 
 def container_style(v, surface=True):
     c = v["visual"].setdefault("visualContainerObjects", {})
     if surface:
-        c["background"] = [{"properties": {"show": lit("true"), "color": color(CARD), "transparency": lit("0D")}}]
-        b = c.setdefault("border", [{"properties": {}}])[0]["properties"]
-        b.update({"show": lit("true"), "color": color(LINE), "radius": lit("8D")})
+        c["background"] = [{"properties": {"show": lit("false")}}]
+        c.setdefault("border", [{"properties": {}}])[0]["properties"]["show"] = lit("false")
 
 
 def set_mode(v, mode):
@@ -269,11 +265,12 @@ def build(lang):
     for idx, pid in enumerate(PAGE_IDS):
         vdir = pages_dir / pid / "visuals"
         gen = generated(pid, idx, lang)
-        old_legend = stable_name(pid, "legend")           # leyenda de colores retirada
-        if (vdir / old_legend).exists():
-            for f in (vdir / old_legend).iterdir():
-                f.unlink()
-            (vdir / old_legend).rmdir()
+        for r in ("legend", *OLD_ROLES):                   # visuales generados que ya no existen
+            old = vdir / stable_name(pid, r)
+            if old.exists() and old.name not in {g["name"] for g in gen.values()}:
+                for f in old.iterdir():
+                    f.unlink()
+                old.rmdir()
         prev = {}
         for f in vdir.glob("*/visual.json"):          # idempotente: quitar lo generado antes
             j = json.loads(f.read_text(encoding="utf-8-sig"))
@@ -289,6 +286,10 @@ def build(lang):
         used = set()
         for f, v in existing:
             role = role_of(v, counters)
+            if role in RETIRED.get(idx, ()):
+                f.unlink()
+                f.parent.rmdir()
+                continue
             box = LAYOUT[idx].get(role)
             assert box, (lang, idx, role)
             used.add(role)
@@ -301,6 +302,10 @@ def build(lang):
                 if v["visual"]["syncGroup"] is None:
                     del v["visual"]["syncGroup"]
                 set_mode(v, "Basic" if role == "slicer:disease" else "Dropdown")
+                if role == "slicer:disease" and lang == "es":   # disease_name solo existe en español
+                    pr = v["visual"]["query"]["queryState"]["Values"]["projections"][0]
+                    pr["field"]["Column"]["Property"] = "disease_name"
+                    pr["queryRef"], pr["nativeQueryRef"] = "dim_disease.disease_name", "disease_name"
                 if role == "slicer:disease":
                     v["filterConfig"] = {"filters": [{
                         "name": stable_name(pid, "disease_filter"),
@@ -326,8 +331,17 @@ def build(lang):
                 ax = v["visual"].setdefault("objects", {}).setdefault("valueAxis", [{"properties": {}}])
                 ax[0]["properties"]["gridlineShow"] = lit("false")
             if vt == "lineChart":
-                ax = v["visual"].setdefault("objects", {}).setdefault("valueAxis", [{"properties": {}}])
-                ax[0]["properties"]["gridlineStyle"] = lit("'dashed'")
+                objs = v["visual"].setdefault("objects", {})
+                objs.setdefault("valueAxis", [{"properties": {}}])[0]["properties"]["gridlineStyle"] = lit("'dashed'")
+                objs["lineStyles"] = [{"properties": {"lineChartType": lit("'straight'")}}] + [
+                    {"properties": {"strokeWidth": lit(w), "lineStyle": lit(f"'{st}'")}, "selector": {"metadata": f"_Measures.{m}"}}
+                    for m, w, st in (("Cases NNDSS", "3D", "solid"), ("Corridor P25", "1D", "solid"),
+                                     ("Corridor P50", "1D", "dashed"), ("Corridor P75", "1D", "solid"))]
+                for pr in v["visual"]["query"]["queryState"]["Y"]["projections"]:   # leyenda con nombres legibles
+                    pr["displayName"] = LINE_NAMES[pr["field"]["Measure"]["Property"]][0 if lang == "es" else 1]
+                objs["dataPoint"] = [{"properties": {"fill": color(c)}, "selector": {"metadata": f"_Measures.{m}"}}
+                                     for m, c in (("Cases NNDSS", ACCENT), ("Corridor P25", GREY),
+                                                  ("Corridor P50", GREY), ("Corridor P75", GREY))]
             if role == "slicer:week":
                 v["visual"]["visualContainerObjects"]["title"][0]["properties"]["text"] = lit(
                     "'" + WEEK_TITLE[0 if lang == "es" else 1] + "'")
@@ -342,11 +356,12 @@ def build(lang):
                 m = v["visual"]["query"]["queryState"]["Data"]["projections"][0]["field"]["Measure"]["Property"]
                 c = v["visual"].setdefault("visualContainerObjects", {})
                 c.setdefault("title", [{"properties": {}}])[0]["properties"].update(
-                    {"show": lit("true"), "text": lit("'" + KPI_TITLES[m][0 if lang == "es" else 1] + "'")})
+                    {"show": lit("true"), "text": lit("'" + KPI_TITLES[m][0 if lang == "es" else 1] + "'"),
+                     "fontColor": color(MUTED), "fontSize": lit("'12'"), "alignment": lit("'left'")})
                 c.setdefault("subTitle", [{"properties": {}}])[0]["properties"]["show"] = lit("false")
                 vals = v["visual"].setdefault("objects", {}).setdefault("value", [])
                 vals[:] = [x for x in vals if x.get("selector") != {"id": "default"}]
-                vals.append({"properties": {"horizontalAlignment": lit("'center'")}, "selector": {"id": "default"}})
+                vals.append({"properties": {"horizontalAlignment": lit("'left'")}, "selector": {"id": "default"}})
             if vt == "barChart":
                 v["visual"].get("objects", {}).pop("dataPoint", None)
             save(f, v)

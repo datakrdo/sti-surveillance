@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "7be9481d211b5ac75345",
   "position": {
-    "x": 96,
-    "y": 8,
+    "x": 32,
+    "y": 12,
     "z": 0,
-    "height": 56,
-    "width": 224,
+    "width": 288,
+    "height": 44,
     "tabOrder": 0
   },
   "visual": {
@@ -21,21 +21,9 @@
                   {
                     "value": "STI Surveillance",
                     "textStyle": {
-                      "fontSize": "16pt",
+                      "fontSize": "18pt",
                       "color": "#E6EDF3",
                       "fontWeight": "bold"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "US · public data",
-                    "textStyle": {
-                      "fontSize": "11pt",
-                      "color": "#A9B7C6"
                     }
                   }
                 ],
@@ -46,6 +34,7 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "general": [
         {
@@ -73,7 +62,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

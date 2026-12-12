@@ -14,7 +14,7 @@ NEW_THEME = "STI_Light_Accessible8698696877637904.json"
 
 # oscuro -> claro (BG pasa a blanco: en los visuales solo es texto sobre acento o sobre el color de la enfermedad)
 HEX = {"#0F1720": "#FFFFFF", "#18232F": "#FFFFFF", "#2A3A4A": "#D0D7DE", "#E6EDF3": "#1F2328",
-       "#A9B7C6": "#57606A", "#56B4E9": "#0969DA", "#E6E6E6": "#1F2328", "#F0E442": "#7D6E00"}
+       "#A9B7C6": "#57606A", "#56B4E9": "#0969DA", "#E6E6E6": "#1F2328", "#F0E442": "#7D6E00", "#5B6B7B": "#8C959F"}
 
 
 def convert(text):
